@@ -99,9 +99,16 @@
   #details .setlist[open] summary::after{transform:rotate(180deg);}
   #details .setlist summary span{color:var(--faint); font-size:12px; font-weight:500;
     margin-left:auto;}
-  #details .setlist ol{margin:0; padding:8px 14px 12px 34px; border-top:1px solid var(--line);}
-  #details .setlist li{font-size:14px; line-height:1.9; color:var(--ink); padding-left:2px;}
-  #details .setlist li .note{color:var(--faint); font-size:12.5px; white-space:nowrap;}
+  #details .setlist ol{margin:0; padding:9px 14px 13px 34px; border-top:1px solid var(--line);}
+  #details .setlist li{font-size:14px; line-height:1.45; color:var(--ink);
+    padding:5px 0 6px 2px;}
+  #details .setlist li + li{border-top:1px solid var(--line);}
+  #details .setlist li .sr{display:flex; align-items:baseline; gap:10px;}
+  #details .setlist li .st{min-width:0;}
+  #details .setlist li .sk{margin-left:auto; flex:none; color:var(--dim);
+    font-size:12.5px; font-variant-numeric:tabular-nums;}
+  #details .setlist li .sm{display:block; margin-top:1px; color:var(--faint);
+    font-size:12px; font-variant-numeric:tabular-nums;}
   #details .addme button{padding:10px 16px; border:1px dashed var(--line2); border-radius:12px;
     background:transparent; color:var(--ink); font-size:14px; font-weight:600; font-family:inherit;}
   #details #addmeform{display:flex; flex-direction:column; gap:8px; max-width:340px;}
@@ -759,20 +766,33 @@ function renderDetails(){
 
   const slRows = g.setlist || [];
   if (slRows.length){
+    const secs = t => { const m = /^(\d+):(\d{1,2})$/.exec(String(t||"").trim());
+                        return m ? +m[1]*60 + +m[2] : 0; };
+    let total = 0;
     const songs = slRows.map(row => {
-      let title = "", note = "";
-      if (row && typeof row === "object") { title = row.title || ""; note = row.note || ""; }
-      else {                                   // tolerate a pre-G/H deployment
+      let title = "", note = "", dur = "", who = "";
+      if (row && typeof row === "object") {
+        title = row.title || ""; note = row.note || "";
+        dur   = row.dur   || ""; who  = row.who  || "";
+      } else {                                 // tolerate a pre-G/H deployment
         const m = String(row).match(/^(.*?)\s+[-–—]\s+(.+)$/);
         if (m) { title = m[1]; note = m[2]; } else title = String(row);
       }
       title = String(title).trim(); note = String(note).trim();
+      dur = String(dur).trim();    who  = String(who).trim();
       if (!title) return "";
-      return "<li>" + esc(title)
-           + (note ? ' <span class="note">' + esc(note) + "</span>" : "") + "</li>";
+      total += secs(dur);
+      // "K: 1st V / T: 2nd V / A: 3rd V" is just everyone - say so
+      if (who.indexOf("/") >= 0) who = "All";
+      const meta = [dur, who].filter(Boolean).join(" · ");
+      return "<li><span class='sr'><span class='st'>" + esc(title) + "</span>"
+           + (note ? "<span class='sk'>" + esc(note) + "</span>" : "") + "</span>"
+           + (meta ? "<span class='sm'>" + esc(meta) + "</span>" : "") + "</li>";
     }).join("");
+    const mins = Math.round(total/60);
     out.push('<section><details class="setlist" id="slbox"' + (setlistOpen ? " open" : "") + ">"
-      + "<summary>Setlist<span>" + slRows.length + " songs</span></summary>"
+      + "<summary>Setlist<span>" + slRows.length + " songs"
+      + (mins ? " · " + mins + " min" : "") + "</span></summary>"
       + "<ol>" + songs + "</ol></details></section>");
   }
 

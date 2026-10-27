@@ -18,9 +18,11 @@
  *                            Blank lines separate paragraphs; URLs become links.
  *   "<gig id>"    one tab per gig, created on that gig's first submission:
  *                   name | tz | submittedAt | availability_json | instrument
- *                   | (unused) | song | key
- *                 Columns G/H are the SETLIST for this gig: one song per row from
- *                 row 2, H free text (key, "horns out", ...) shown as a dim note.
+ *                   | # | song | key | duration | singer
+ *                 Columns F:J are the SETLIST for this gig, one song per row from
+ *                 row 2. F is the band's own numbering and is ignored; the page
+ *                 numbers the list itself. A duration typed as "5:15" arrives as
+ *                 a Date, not text - see fmtDur_.
  *                 They are independent of the response rows in A:E, which is why
  *                 doPost() overwrites a row in place and never deletes or appends -
  *                 either would drag the setlist out of alignment.
@@ -173,18 +175,44 @@ function readGigs_() {
   return out;
 }
 
-/** Setlist for one gig: column G = song, column H = key or note, from row 2 down. */
+/**
+ * Setlist for one gig, from row 2 of its own tab:
+ *   F = the band's own numbering (ignored - the page numbers the list itself)
+ *   G = song | H = key | I = duration | J = singer
+ */
 function readSetlist_(sh) {
   const last = sh.getLastRow();
   if (last < 2) return [];
-  const rows = sh.getRange(2, 7, last - 1, 2).getValues();
+  const grid = sh.getRange(2, 7, last - 1, 4).getValues();      // G:J
   const out = [];
-  for (let i = 0; i < rows.length; i++) {
-    const title = String(rows[i][0] == null ? "" : rows[i][0]).trim();
+  for (var i = 0; i < grid.length; i++) {
+    const cell = function (k) {
+      var v = grid[i][k];
+      return String(v == null ? "" : v).trim();
+    };
+    const title = cell(0);
     if (!title) continue;
-    out.push({ title: title, note: String(rows[i][1] == null ? "" : rows[i][1]).trim() });
+    out.push({ title: title, note: cell(1), dur: fmtDur_(grid[i][2]), who: cell(3) });
   }
   return out;
+}
+
+/**
+ * "5:15" in a cell is not text - Sheets parses it as a time and hands back a
+ * Date. Which fields it lands in depends on the cell's format, so read both:
+ * 05:15:00 (typed plainly) and 00:05:15 (formatted as a duration) are both
+ * five minutes fifteen.
+ */
+function fmtDur_(v) {
+  if (v === "" || v == null) return "";
+  if (Object.prototype.toString.call(v) === "[object Date]") {
+    var h = v.getHours(), m = v.getMinutes(), s = v.getSeconds();
+    // 05:15:00 -> the 5 is the minutes;  00:05:15 -> the 5 is already the minutes
+    var mins = h > 0 ? h : m;
+    var secs = h > 0 ? m : s;
+    return mins + ":" + (secs < 10 ? "0" : "") + secs;
+  }
+  return String(v).trim();
 }
 
 function readResponses_(sh) {
@@ -212,15 +240,18 @@ function respSheet_(gigId) {
   let sh = ss.getSheetByName(gigId);
   if (!sh) {
     sh = ss.insertSheet(gigId);
-    sh.getRange(1, 1, 1, 8).setValues([HEADERS.concat(["", "song", "key"])]);
+    sh.getRange(1, 1, 1, 10).setValues(
+      [HEADERS.concat(["#", "song", "key", "duration", "singer"])]);
     sh.setFrozenRows(1);
   } else if (!sh.getRange(1, 1).getValue()) {   // a tab someone added by hand
-    sh.getRange(1, 1, 1, 8).setValues([HEADERS.concat(["", "song", "key"])]);
+    sh.getRange(1, 1, 1, 10).setValues(
+      [HEADERS.concat(["#", "song", "key", "duration", "singer"])]);
     sh.setFrozenRows(1);
   } else {                                      // migrate tabs made before these columns
     if (!sh.getRange(1, 5).getValue()) sh.getRange(1, 5).setValue("instrument");
-    if (!sh.getRange(1, 7).getValue()) sh.getRange(1, 7).setValue("song");
-    if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue("key");
+    const late = ["#", "song", "key", "duration", "singer"];
+    for (var c = 0; c < late.length; c++)
+      if (!sh.getRange(1, 6 + c).getValue()) sh.getRange(1, 6 + c).setValue(late[c]);
   }
   return sh;
 }

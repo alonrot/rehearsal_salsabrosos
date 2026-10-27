@@ -36,68 +36,100 @@
       "sheets": "https://drive.google.com/drive/folders/1ciGjJ5Jw0FzMrgEUfe8iC4DDxDFnEd6o?usp=drive_link",
       "setlist": [
         {
-          "title": "Llorarás",
-          "note": ""
-        },
-        {
-          "title": "A la loma de Belén",
-          "note": ""
+          "title": "Lloraras",
+          "note": "Am",
+          "dur": "5:15",
+          "who": "Kirsten"
         },
         {
           "title": "Cantante",
-          "note": ""
+          "note": "Am",
+          "dur": "5:44",
+          "who": "K: 1st V / T: 2nd V / A: 3rd V"
         },
         {
-          "title": "Flor Pálida",
-          "note": ""
-        },
-        {
-          "title": "Sin Documentos",
-          "note": ""
+          "title": "Dancing Queen",
+          "note": "A",
+          "dur": "3:28",
+          "who": "Anushka"
         },
         {
           "title": "Vivir mi vida",
-          "note": ""
-        },
-        {
-          "title": "Yesterday",
-          "note": ""
-        },
-        {
-          "title": "Dancing queen",
-          "note": ""
+          "note": "Cm",
+          "dur": "4:44",
+          "who": "Anushka"
         },
         {
           "title": "Crazy",
-          "note": ""
+          "note": "Am",
+          "dur": "4:56",
+          "who": "Tati"
         },
         {
-          "title": "Shape of You",
-          "note": ""
+          "title": "A-team",
+          "note": "Am",
+          "dur": "5:53",
+          "who": "Kirsten"
         },
         {
-          "title": "Drivers license",
-          "note": ""
+          "title": "Sin Documentos",
+          "note": "Am",
+          "dur": "5:11",
+          "who": "Tati"
         },
         {
           "title": "Idilio",
-          "note": "A minor"
+          "note": "Am",
+          "dur": "7:55",
+          "who": "A: 1st V / T: 2nd V / K: Pregones"
         },
         {
-          "title": "A-Team",
-          "note": ""
+          "title": "Drivers License",
+          "note": "Bb",
+          "dur": "5:28",
+          "who": "Anushka"
+        },
+        {
+          "title": "Shape of You",
+          "note": "Dm",
+          "dur": "5:10",
+          "who": "Tati"
+        },
+        {
+          "title": "Flor Palida",
+          "note": "Bb",
+          "dur": "4:38",
+          "who": "Kirsten"
         },
         {
           "title": "Love Yourself",
-          "note": ""
+          "note": "Eb",
+          "dur": "6:44",
+          "who": "Anushka"
         },
         {
-          "title": "Todo Tiene Su Final (TTSF)",
-          "note": ""
+          "title": "Loma de Belen",
+          "note": "C",
+          "dur": "4:22",
+          "who": "Anushka"
+        },
+        {
+          "title": "Yesterday",
+          "note": "Bb",
+          "dur": "5:10",
+          "who": "Tati"
+        },
+        {
+          "title": "Todo Tiene Su Final",
+          "note": "Cm",
+          "dur": "5:50",
+          "who": "Anushka"
         },
         {
           "title": "El Cuarto de Tula",
-          "note": "rueda"
+          "note": "Am",
+          "dur": "5:20",
+          "who": "All"
         }
       ]
     }
