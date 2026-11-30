@@ -85,10 +85,11 @@
   #details .play{display:inline-block; padding:11px 18px; border-radius:12px;
     background:var(--accent); color:#fff; font-size:14.5px; font-weight:650; text-decoration:none;}
   #details .empty{color:var(--faint); font-size:14px;}
-  #details .who{margin-top:16px;}
-  #details .who p{margin:0 0 6px; font-size:13px; line-height:1.6; color:var(--faint);}
+  /* who is on this gig and the way onto it: first on the panel, ruled off from
+     the gig's own details below */
+  #details .roll{padding-bottom:16px; border-bottom:1px solid var(--line);}
+  #details .who{margin:12px 0 0; font-size:13px; line-height:1.6; color:var(--faint);}
   #details .who b{color:var(--dim); font-weight:650;}
-  #details .addme{margin-top:4px; padding-top:14px; border-top:1px solid var(--line);}
   #details .setlist{border:1px solid var(--line2); border-radius:14px;
     background:var(--panel); overflow:hidden;}
   #details .setlist summary{padding:13px 14px; font-size:14.5px; font-weight:650;
@@ -757,6 +758,27 @@ function renderDetails(){
   const el = $("details"), g = CONFIG.gigData || {};
   const out = [];
 
+  // First on the panel, above the gig's details: it is the one thing here that
+  // asks something of the reader, and at the foot of a long setlist it went unseen.
+  const who = knownPeople();
+  const named = p => esc(p.name + (p.role ? " (" + p.role + ")" : ""));
+  out.push(
+    '<section class="roll">' +
+      '<div class="addme">' +
+        '<button id="addmebtn" type="button">+ Add myself</button>' +
+        '<div id="addmeform" hidden>' +
+          '<input id="amName" type="text" placeholder="Your name" autocomplete="off" autocapitalize="words">' +
+          '<input id="amInst" type="text" placeholder="Instrument (e.g. trombone, vocals)" autocomplete="off">' +
+          '<div class="row2">' +
+            '<button id="amSave" type="button">Add me</button>' +
+            '<button id="amCancel" type="button" class="ghost">Cancel</button>' +
+          '</div>' +
+          '<p id="amMsg"></p>' +
+        "</div>" +
+      "</div>" +
+      (who.length ? '<p class="who"><b>Confirmed:</b> ' + who.map(named).join(", ") + "</p>" : "") +
+    "</section>");
+
   if (g.details) out.push("<section>" + detailsBlock(g.details) + "</section>");
 
   const links = [];
@@ -796,29 +818,7 @@ function renderDetails(){
       + "<ol>" + songs + "</ol></details></section>");
   }
 
-  out.push(
-    '<section class="addme">' +
-      '<button id="addmebtn" type="button">+ Add myself</button>' +
-      '<div id="addmeform" hidden>' +
-        '<input id="amName" type="text" placeholder="Your name" autocomplete="off" autocapitalize="words">' +
-        '<input id="amInst" type="text" placeholder="Instrument (e.g. trombone, vocals)" autocomplete="off">' +
-        '<div class="row2">' +
-          '<button id="amSave" type="button">Add me</button>' +
-          '<button id="amCancel" type="button" class="ghost">Cancel</button>' +
-        '</div>' +
-        '<p id="amMsg"></p>' +
-      "</div>" +
-    "</section>");
-
-  const who = knownPeople();
-  if (who.length){
-    const named = p => esc(p.name + (p.role ? " (" + p.role + ")" : ""));
-    out.push('<section class="who"><p><b>Confirmed:</b> '
-             + who.map(named).join(", ") + "</p></section>");
-  }
-
-  el.innerHTML = out.length ? out.join("")
-    : '<p class="empty">No details for this gig yet.</p>';
+  el.innerHTML = out.join("");
   wireAddMe();
 }
 
